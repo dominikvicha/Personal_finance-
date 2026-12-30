@@ -6,6 +6,8 @@ Jednoduchá webová aplikace na osobní finance – funguje v telefonu i počít
 - **Společný účet** – import CSV výpisu z banky, automatické třídění plateb do kategorií, limity, nákupy po týdnech
 - **Peníze navíc** – kolik ti každý měsíc reálně zbylo
 - **Majetek** – zůstatky účtů a investic (i v EUR), čisté jmění
+- **Půjčky** – zůstatky úvěrů, splátky, kdy budeš bez dluhů (odečítá se od čistého jmění)
+- **Smlouvy** – pojistky a smlouvy s upozorněním 3 měsíce před výročím, ať stihneš vyjednat lepší cenu
 
 **Data zůstávají jen v zařízení** (v prohlížeči). Nikam se neodesílají. Zálohu si stáhneš v Nastavení.
 
