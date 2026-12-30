@@ -1,5 +1,7 @@
 # Osobní finance
 
+Basic AI app. Havent written a single line of code. 
+
 Jednoduchá webová aplikace na osobní finance – funguje v telefonu i počítači, jde přidat na plochu a běží i offline.
 
 - **Rozpočet** – příjem, společný účet, osobní a roční výdaje, investice → kolik měsíčně zbývá
