@@ -6,6 +6,7 @@ Jednoduchá webová aplikace na osobní finance – funguje v telefonu i počít
 
 - **Rozpočet** – příjem, společný účet, osobní a roční výdaje, investice → kolik měsíčně zbývá
 - **Společný účet** – import CSV výpisu z banky, automatické třídění plateb do kategorií, limity, nákupy po týdnech
+- **Osobní účet** – import výpisu z osobního účtu a srovnání plán vs. skutečnost: kolik ti z výplaty reálně zbylo a co šlo mimo rozpočet
 - **Peníze navíc** – kolik ti každý měsíc reálně zbylo
 - **Majetek** – zůstatky účtů a investic (i v EUR), čisté jmění
 - **Půjčky** – zůstatky úvěrů, splátky, kdy budeš bez dluhů (odečítá se od čistého jmění)
