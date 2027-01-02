@@ -14,7 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161d2d);--card:light-dark(#ffffff,#1f2840);--ink:light-dark(#0b0d12,#f3f6fd);--mut:light-dark(#4f5669,#c0c8dc);--pale:light-dark(#eef2ff,#212b44);--line:light-dark(#d9def0,#38466a);--co:#1240e0;--coi:light-dark(#1240e0,#a9bfff);--red:light-dark(#c8102e,#ff929d);--grn:light-dark(#137a3a,#6ee7a4);--amb:light-dark(#b45309,#ffc970);--inp:light-dark(#fffbe6,#2a3552)}
+:root{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#0b0d12;--mut:#4f5669;--pale:#eef2ff;--line:#d9def0;--co:#1240e0;--coi:#1240e0;--red:#c8102e;--grn:#137a3a;--amb:#b45309;--inp:#fffbe6}
+:root{--nav:#0d32b8}
+:root[data-fin=dark]{color-scheme:dark;--bg:#161d2d;--card:#1f2840;--ink:#f3f6fd;--mut:#c0c8dc;--pale:#212b44;--line:#38466a;--coi:#a9bfff;--red:#ff929d;--grn:#6ee7a4;--amb:#ffc970;--inp:#2a3552;--nav:#0e1a44}
+#thm{background:transparent;border:1px solid #ffffff66;color:#fff;border-radius:6px;min-width:40px;min-height:40px;font-size:18px;line-height:1;cursor:pointer}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
@@ -37,12 +40,12 @@ header .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:
 header h1{font-size:22px;flex:1}
 #st{font-size:13px;opacity:.85}
 #inst{background:#fff;color:var(--co);border:0;border-radius:6px;padding:8px 14px;font-weight:600;min-height:40px}
-nav{background:light-dark(#0d32b8,#0e1a44);position:sticky;top:0;z-index:5}
+nav{background:var(--nav);position:sticky;top:0;z-index:5}
 nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;color:#cfdaff;text-decoration:none;padding:12px 14px;font-weight:500;font-size:15px;border-bottom:3px solid transparent}
 nav a[aria-current=page]{color:#fff;border-bottom-color:#fff}
 </style>
-<header><div class="wrap"><h1>Osobní finance</h1><span id="st"></span><button id="inst" hidden>Nainstalovat</button></div></header>
+<header><div class="wrap"><h1>Osobní finance</h1><span id="st"></span><button id="thm" aria-label="Přepnout tmavý a světlý režim" title="Tmavý / světlý režim">🌙</button><button id="inst" hidden>Nainstalovat</button></div></header>
 <nav><div class="wrap" id="nav"><a href="#prehled">Přehled</a><a href="#rozpocet">Rozpočet</a><a href="#ucet">Společný účet</a><a href="#osobni">Osobní účet</a><a href="#transakce">Transakce</a><a href="#rok">Peníze navíc</a><a href="#majetek">Majetek</a><a href="#pujcky">Půjčky</a><a href="#smlouvy">Smlouvy</a><a href="#nastaveni">Nastavení</a></div></nav>
 <style>
 main{padding:24px 0 64px}
@@ -102,6 +105,9 @@ textarea.in{background:var(--inp);color:var(--ink);border:1px solid var(--line);
 <script>
 {
 const $=s=>document.querySelector(s), V=$('#v');
+const setTheme=t=>{document.documentElement.dataset.fin=t;const b=$('#thm');b.textContent=t==='dark'?'☀️':'🌙';b.setAttribute('aria-pressed',t==='dark');try{localStorage.setItem('fin-theme',t)}catch{}};
+{let t0='light';try{t0=localStorage.getItem('fin-theme')||'light'}catch{}setTheme(t0)}
+$('#thm').onclick=()=>{setTheme(document.documentElement.dataset.fin==='dark'?'light':'dark');setTimeout(()=>{try{refreshCharts()}catch{}},0)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const NB='\u00a0';
@@ -185,7 +191,7 @@ let selM=null, onlyUnk=false, showEmpty=false;const freshIds=new Set();
 const inp=(k,v,cls='')=>`<input class="in ${cls}" data-k="${esc(k)}" value="${esc(v??'')}" inputmode="${cls.includes('n')?'decimal':'text'}">`;
 const sel=(k,v,opts)=>`<select class="in" data-k="${esc(k)}">${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
 const out=(k,cls='')=>`<span data-o="${k}" class="${cls}"></span>`;
-const barRow=(v,l)=>{if(!l)return'<span class="mut">bez limitu</span>';const p=v/l,S=1.5;return`<div class="pbar"><div class="bar"><i class="${p>1?'over':p>.9?'warn':''}" style="width:${Math.min(p,S)/S*100}%"></i><b></b></div><span class="pv ${p>1?'red':p>.9?'amb':''}">${Math.round(p*100)}${NB}%${p>S?' ▲':''}</span></div>`};
+const barRow=(v,l,pl)=>{if(!l)return'<span class="mut">bez limitu</span>';const p=v/l,S=1.5,ov=pl?p>1.05:p>1,wa=!pl&&p>.9;return`<div class="pbar"><div class="bar"><i class="${ov?'over':wa?'warn':pl?'ok':''}" style="width:${Math.min(p,S)/S*100}%"></i><b></b></div><span class="pv ${ov?'red':wa?'amb':''}">${Math.round(p*100)}${NB}%${p>S?' ▲':''}</span></div>`};
 function mnav(ms=months()){return`<div class="mnav"><button class="btn ghost" data-act="mprev" aria-label="Předchozí měsíc">‹</button><b>${esc(mL(selM))}</b><button class="btn ghost" data-act="mnext" aria-label="Další měsíc">›</button>${ms.length?'':'<span class="note">zatím žádná data</span>'}</div>`}
 const dropZone=()=>`<label class="drop" id="drop"><input type="file" id="csv" accept=".csv,text/csv,text/plain" hidden multiple><b>Importovat výpis z banky (CSV)</b><br><span class="note">Klepni a vyber soubor, nebo ho sem přetáhni. Duplicity se přeskočí samy.</span></label>`;
 function grocHtml(m){const g=grocWeeks(m);if(!g.tot&&!g.lim)return'';const p=g.pace;
@@ -279,7 +285,7 @@ osobni(){const m=selM,s=pSum(m),b=B(),g=k=>s[k]||0,items=(txp()[m]||[]).slice().
    <div class="kpi"><span>Jiné příjmy</span><b>${kc(oth)}</b><span>${sav>0?'na spořák netto '+kc(sav):sav<0?'ze spořáku netto '+kc(-sav):'spořák beze změny'}</span></div></div>
   <p class="note">Navíc z výplaty = výplata − všechny výdaje (bez převodů na spořák a interních převodů). Jiné příjmy (vratky, prodeje) se do něj nepočítají, ať vidíš, jak vychází samotná výplata.</p>
   <div class="grid2"><section><h3>Plán vs. skutečnost</h3><table class="stack"><thead><tr><th>Položka rozpočtu</th><th class="num">Plán</th><th class="num">Skutečnost</th><th style="width:30%">Čerpání</th></tr></thead><tbody>
-   ${plan.map(([n,p])=>{const a=g(n);return`<tr><td>${esc(n)}</td><td class="num mut">${kc(p)}</td><td class="num ${p&&a>p*1.05?'red':''}">${kc(a)}</td><td>${barRow(a,p)}</td></tr>`}).join('')}
+   ${plan.map(([n,p])=>{const a=g(n);return`<tr><td>${esc(n)}</td><td class="num mut">${kc(p)}</td><td class="num ${p&&a>p*1.05?'red':''}">${kc(a)}</td><td>${barRow(a,p,1)}</td></tr>`}).join('')}
    <tr class="tot"><td>Celkem</td><td class="num">${kc(pTot)}</td><td class="num">${kc(aTot)}</td><td></td></tr></tbody></table></section>
   <section><h3>Mimo rozpočet <span class="pill">${kc(extraT)}</span></h3>${extra.length?`<table class="stack"><thead><tr><th>Kategorie</th><th class="num">Utraceno</th><th class="num">Podíl</th></tr></thead><tbody>
    ${extra.map(([k,v])=>`<tr><td class="${k===UNK?'red':''}">${esc(k)}${k===UNK?' <a href="#osobni" data-act="ponlyunk">zařadit ↓</a>':''}</td><td class="num">${kc(v)}</td><td class="num mut">${pay?pc(v/pay):''}</td></tr>`).join('')}</tbody></table>`:'<p class="grn">Nic mimo rozpočet 👍</p>'}</section></div>`:''}
